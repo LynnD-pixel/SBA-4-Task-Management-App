@@ -2,9 +2,11 @@
 let tasks =[];
 
 const tasks_storage_key ="taskManager.tasks";
+//saves current tasks array to LocalStorage 
 function saveTasks() {
     localStorage.setItem(tasks_storage_key, JSON.stringify(tasks));
 }
+//loads task from LocalStorage when page loads
 function loadTasks() {
     const stored = localStorage.getItem(tasks_storage_key);
     if (stored) {
@@ -20,7 +22,7 @@ const taskCategoryInput = document.getElementById("taskCategory");
 const taskDeadlineInput = document.getElementById("taskDeadline");
 const taskStatusInput = document.getElementById("taskStatus");
 const addTaskButton = document.getElementById("addTaskButton");
-
+//Filters and task list container
 const taskList = document.getElementById("taskList");
 const statusFilter = document.getElementById("statusFilter");
 const categoryFilter = document.getElementById("categoryFilter");
@@ -31,13 +33,14 @@ function addTask() {
     const deadline = taskDeadlineInput.value;
     const status = taskStatusInput.value;
     const category = taskCategoryInput.value.trim();
+    //category formatting
     const normalcategory = category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
 
     if (name === "" || category === "" || deadline === "") {
         alert("Please fill out all fields.")
         return;
     }
-
+    //create a task object
     const task = {
         id: Date.now(),
         name: name,
@@ -57,7 +60,7 @@ function addTask() {
     taskDeadlineInput.value ="";
     taskStatusInput.value ="In Progress";
 }
-
+//Marks task as "Overdue" if deadline has passed
 function updateOverdueTasks() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -76,11 +79,11 @@ function updateOverdueTasks() {
             changed = true;
         }
     });
-    if (changed) {
+    if (changed) { //save only if task status changed
         saveTasks();
     }
 }
-
+//Return tasks that match selected status and category filters
 function getFilteredTask() {
     const selectedStatus = statusFilter.value;
     const selectedCategory = categoryFilter.value;
@@ -105,6 +108,7 @@ function renderTasks() {
         taskList.innerHTML = "<li>No tasks match your filters.</li>";
         return;
     }
+    //create list items for each task
     FilteredTasks.forEach(function (task) {
         const li = document.createElement("li");
         li.className = "task-item";
@@ -126,10 +130,10 @@ function renderTasks() {
 
     taskList.appendChild(li);
  });
- attachStatusListeners();
+ attachStatusListeners(); //attach change listeners to status dropdowns
 }
 
-
+//Attach change listeners to all status dropdowns
 function attachStatusListeners() {
     const selects = document.querySelectorAll(".statusSelect");
 
@@ -143,13 +147,14 @@ function attachStatusListeners() {
         });
     }
 
-
+//Update task status by ID
 function updateTaskStatus(taskId, newStatus) {
     const task = tasks.find(function (t) {
         return t.id === taskId;
     });
 
     if (!task) return;
+    //prevents changing overdue tasks unless marking it to completed
     if (task.status === "Overdue" && newStatus !== "Completed") {
         renderTasks();
         return;
@@ -159,10 +164,11 @@ function updateTaskStatus(taskId, newStatus) {
     saveTasks();
     renderTasks();
 }
-
+//Event listeners
 addTaskButton.addEventListener("click", addTask);
 statusFilter.addEventListener("change", renderTasks);
 categoryFilter.addEventListener("change", renderTasks);
 
+//Restore tasks from localStorage
 loadTasks();
 renderTasks();
